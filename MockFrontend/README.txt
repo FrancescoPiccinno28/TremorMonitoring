@@ -1,0 +1,1 @@
+front-end mock per visualizzare i dati nei file IMU_pred_meta.json,IMU_pred_values.bin e IMU_pred_time.bin.

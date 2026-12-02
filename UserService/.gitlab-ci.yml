@@ -1,0 +1,36 @@
+stages:
+  - test
+  - build
+  - deploy
+
+run_tests:
+  stage: test
+  image: gradle:latest
+  before_script:
+    - chmod +x gradlew
+  script:
+    - ./gradlew test
+
+services:
+  - name: mongo:5.0
+    alias: my-db
+
+build_image:
+  stage: build
+  image: gradle:latest
+  before_script:
+    - chmod +x gradlew
+  script:
+    - ./gradlew build
+
+deploy:
+  stage: deploy
+  image: gradle:latest
+  before_script:
+    - chmod 600 $AWS_SECRET_ACCESS_KEY
+    - chmod +x gradlew
+    - ./gradlew bootJar
+  script:
+    - cd ./build/libs
+    - scp -o StrictHostKeyChecking=no -i $AWS_SECRET_ACCESS_KEY ./UserServiceProject-0.0.1-SNAPSHOT.jar ubuntu@98.86.18.165:/home/ubuntu/build/libs
+    - ssh -o StrictHostKeyChecking=no -i $AWS_SECRET_ACCESS_KEY ubuntu@98.86.18.165 "sudo docker kill mysbaimage; sudo docker kill mongodbimage; sudo docker compose up -d"
